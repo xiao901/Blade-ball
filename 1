@@ -1,0 +1,29 @@
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+
+-- SETTINGS
+local detectionRadius = 10 -- studs
+local keyToPress = Enum.KeyCode.F
+
+-- Helper function to simulate key press
+local function pressKey(key)
+    UserInputService.InputBegan:Fire({KeyCode = key}, false)
+    UserInputService.InputEnded:Fire({KeyCode = key}, false)
+end
+
+-- MAIN LOOP
+RunService.Heartbeat:Connect(function()
+    for _, obj in pairs(workspace:GetChildren()) do
+        if obj.Name == "Ball" or obj:IsA("BasePart") and obj.Name:lower():find("ball") then
+            local distance = (HumanoidRootPart.Position - obj.Position).Magnitude
+            if distance <= detectionRadius then
+                pressKey(keyToPress)
+            end
+        end
+    end
+end)
